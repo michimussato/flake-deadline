@@ -140,15 +140,15 @@
       runScript-deadline-gui = pkgs.writeScriptBin "deadline-${version-dashed}-bin" ''
         echo "Process ID:" $$
 
-        ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
+        # ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
 
-        # $? represents the last return code
-        if [ $? -gt 0 ]; then
-          echo -e "\nIs /data mounted?\n"
-          echo "Exitting..."
-          read -n 1 -r -s -p $'Press any key to continue...\n'
-          exit 1
-        fi
+        # # $? represents the last return code
+        # if [ $? -gt 0 ]; then
+        #   echo -e "\nIs /data mounted?\n"
+        #   echo "Exitting..."
+        #   read -n 1 -r -s -p $'Press any key to continue...\n'
+        #   exit 1
+        # fi
 
         EXECUTABLE="''${1}"
         EXTRA_ARGS="''${@:2}"
