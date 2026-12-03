@@ -140,7 +140,7 @@
       runScript-deadline-gui = pkgs.writeScriptBin "deadline-${version-dashed}-bin" ''
         echo "Process ID:" $$
 
-        ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs > /dev/null
+        ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
 
         # $? represents the last return code
         if [ $? -gt 0 ]; then
