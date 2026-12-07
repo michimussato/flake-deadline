@@ -134,21 +134,18 @@
           pkgs-legacy.libffi
         ]}:${path}/lib/python3/lib
 
+        # This potentially only needed for OpenRV
+        # INFO: Crash handler initialized successfully
+        # INFO: Crash dumps will be saved to: /home/michael/.local/share/ASWF/OpenRV/Crashes/
+        export QT_QPA_PLATFORM=xcb
+
         export PYTHONHOME="${path}/lib/python3"
       '';
 
       runScript-deadline-gui = pkgs.writeScriptBin "deadline-${version-dashed}-bin" ''
         echo "Process ID:" $$
 
-        # ${pkgs.util-linux}/bin/findmnt --task 1 /data > /dev/null
-
-        # # $? represents the last return code
-        # if [ $? -gt 0 ]; then
-        #   echo -e "\nIs /data mounted?\n"
-        #   echo "Exitting..."
-        #   read -n 1 -r -s -p $'Press any key to continue...\n'
-        #   exit 1
-        # fi
+        check-data-mounted
 
         EXECUTABLE="''${1}"
         EXTRA_ARGS="''${@:2}"
