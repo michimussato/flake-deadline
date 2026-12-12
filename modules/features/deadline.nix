@@ -117,16 +117,16 @@
         export FHS=1
 
         export DEADLINE_PATH="${path}/bin"
-        export DEADLINE_SYSTEM_PATH="$HOME/.temp/Deadline/var/lib/Thinkbox"
-        export DEADLINE_LOG_PATH="$HOME/.temp/Deadline/var/log/Thinkbox"
+        export DEADLINE_SYSTEM_PATH="''${HOME}/.temp/Deadline/var/lib/Thinkbox"
+        export DEADLINE_LOG_PATH="''${HOME}/.temp/Deadline/var/log/Thinkbox"
         export DEADLINE_CONFIG_FILE="/home/michael/git/repos/flake-deadline/deadline.ini"
 
         export LD_DEBUG=all
-        export LD_DEBUG_OUTPUT="$HOME/.temp/Deadline/ld_debug/debug.log"
+        export LD_DEBUG_OUTPUT="''${HOME}/.temp/Deadline/ld_debug/debug.log"
 
         export QT_QPA_PLATFORM_PLUGIN_PATH="${path}/lib/python3/lib/platforms"
 
-        export PATH="$DEADLINE_PATH:$PATH"
+        export PATH="''${DEADLINE_PATH}:''${PATH}"
 
         export LD_LIBRARY_PATH=${pkgs.lib.makeLibraryPath [
           pkgs.wayland
@@ -142,10 +142,10 @@
         export PYTHONHOME="${path}/lib/python3"
       '';
 
+      # Todo
+      #  - [ ] runScript-deadline-monitor-nogui
       runScript-deadline-gui = pkgs.writeScriptBin "deadline-${version-dashed}-bin" ''
         echo "Process ID:" $$
-
-        check-data-mounted
 
         EXECUTABLE="''${1}"
         EXTRA_ARGS="''${@:2}"
@@ -163,27 +163,6 @@
           && echo "..." \
           && ''${EXECUTABLE} ${builtins.toString deadline-default-args-gui} ''${EXTRA_ARGS}
       '';
-
-#      runScript-deadline-monitor-nogui = pkgs.writeScriptBin "deadline-monitor-${version-dashed}-bin" ''
-#        echo "Process ID:" $$
-#
-#        ${pkgs.util-linux}/bin/findmnt --task 1 /mounts/data/sshfs > /dev/null
-#
-#        # $? represents the last return code
-#        if [ $? -gt 0 ]; then
-#          echo -e "\nIs /data mounted?\n"
-#          echo "Exitting."
-#          exit 1
-#        fi
-#
-#        echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which deadlinemonitor.exe)..." \
-#          && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which deadlinemonitor.exe) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
-#          && echo "Launching $(which deadlinemonitor.exe)" \
-#          && echo "- with default args \"${builtins.toString deadline-default-args-nogui}\"" \
-#          && echo "- with extra args \"$@\"" \
-#          && echo "..." \
-#          && deadlinemonitor.exe ${builtins.toString deadline-default-args-nogui} $@
-#      '';
 
     deadline-default-args = [
       # "-superuser true"
@@ -232,7 +211,7 @@
           You are now in a Deadline (gui) ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
-          DEFAULT_ARGS = "$DEFAULT_ARGS"
+          DEFAULT_ARGS = "''${DEFAULT_ARGS}"
 
           Exposed commands:
 
