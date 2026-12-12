@@ -147,7 +147,17 @@
       runScript-deadline-gui = pkgs.writeScriptBin "deadline-${version-dashed}-bin" ''
         echo "Process ID:" $$
 
+        # This whole procedure is a bit special because the flake only provides
+        # a single output for now. It then needs extra args (-- deadlinemonitor.exe)
+        # to start a component. We could provide individual outputs at some point
+        # but for now, this is probably easier to maintain.
         EXECUTABLE="''${1}"
+        if [[ -z ''${EXECUTABLE} ]]; then
+          echo "Deadline Flake must be called with a Deadline Component:"
+          # redirect find errors if /data is not mounted to 2> /dev/null
+          echo "$(find ${path}/bin -maxdepth 1 -type f -executable -iname "*.exe" -printf "!! -- %f\n" 2> /dev/null | sort)"
+          exit 1
+        fi
         EXTRA_ARGS="''${@:2}"
 
         if [[ "''${EXECUTABLE}" != *.exe ]]; then
@@ -156,7 +166,18 @@
         fi
 
         # Testing if we can find the required executable
-        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null || echo "Error: Can't continue. Is /data mounted?" && exit 127
+        ${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE} 2> /dev/null
+        RESULT=''${?}
+        case ''${RESULT} in
+          0)
+            echo "Launching..."
+            ;;
+          *)
+            echo "Error: Can't continue. Is /data mounted?"
+            echo "Return code: ''${RESULT}"
+            exit ''${RESULT}
+            ;;
+        esac
 
         echo "Running ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which ''${EXECUTABLE})..." \
           && ${pkgs.lib.getBin (pkgs.glibc)}/bin/ldd $(which ''${EXECUTABLE}) | sort --ignore-leading-blanks --ignore-case | grep -E --color "\b(not found)\b|$" \
@@ -164,7 +185,7 @@
           && echo "- with default args \"${builtins.toString deadline-default-args-gui}\"" \
           && echo "- with extra args \"''${EXTRA_ARGS}\"" \
           && echo "..." \
-          && ''${EXECUTABLE} ${builtins.toString deadline-default-args-gui} ''${EXTRA_ARGS}
+          && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString deadline-default-args-gui} "''${@}"
       '';
 
     deadline-default-args = [
@@ -211,14 +232,13 @@
         packages = pkgs-dev-deadline-gui;
         name = "deadline-gui-${version-dashed}-devshell";
         motd = ''
+          Discovered binaries:
+          $(find ${path}/bin -maxdepth 1 -type f -executable -iname "*.exe" -printf "%f\n" | sort)
+
           You are now in a Deadline (gui) ${version} configured environment.
           Call "fhs" to setup File Hierarchy Standard.
 
           DEFAULT_ARGS = "''${DEFAULT_ARGS}"
-
-          Exposed commands:
-
-          $(find ${path}/bin -maxdepth 1 -type f -executable -iname "*.exe" -printf "%f\n" | sort)
         '';
         devshell.startup.fhs.text = ''
           # `inherit profile;` does not work for devshells.
