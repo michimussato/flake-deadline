@@ -185,7 +185,9 @@
           && echo "- with default args \"${builtins.toString deadline-default-args-gui}\"" \
           && echo "- with extra args \"''${EXTRA_ARGS}\"" \
           && echo "..." \
-          && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString deadline-default-args-gui} "''${@}"
+          && $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString deadline-default-args-gui} "''${@}"
+          # && exec $(${pkgs.lib.getExe (pkgs.which)} ''${EXECUTABLE}) ${builtins.toString deadline-default-args-gui} "''${@}"
+          # Maybe we must not exec here?
       '';
 
     deadline-default-args = [
