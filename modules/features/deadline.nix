@@ -121,8 +121,10 @@
         export DEADLINE_LOG_PATH="''${HOME}/.temp/Deadline/var/log/Thinkbox"
         export DEADLINE_CONFIG_FILE="/home/michael/git/repos/flake-deadline/deadline.ini"
 
-        export LD_DEBUG=all
-        export LD_DEBUG_OUTPUT="''${HOME}/.temp/Deadline/ld_debug/debug.log"
+        # This adds up in storage requirements
+        # only enable if really needed.
+        # export LD_DEBUG=all
+        # export LD_DEBUG_OUTPUT="''${HOME}/.temp/Deadline/ld_debug/debug.log"
 
         export QT_QPA_PLATFORM_PLUGIN_PATH="${path}/lib/python3/lib/platforms"
 
