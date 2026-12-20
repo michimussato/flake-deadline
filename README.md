@@ -7,6 +7,7 @@
   * [local](#local)
   * [remote](#remote)
     * [Updates from Remote](#updates-from-remote)
+* [`LD_DEBUG=all`](#ld_debugall)
 <!-- TOC -->
 
 ---
@@ -186,3 +187,10 @@ nix run github:michimussato/flake-deadline#deadline-gui-10-2-1-1-app -- deadline
 ```shell
 nix flake update --flake github:michimussato/flake-deadline
 ```
+
+# `LD_DEBUG=all`
+
+Debugging can be enabled by uncommenting `LD_DEBUG=all` in `modules/featurs/deadline.nix`.
+However, bear in mind that this will eat up storage very greedily:
+
+![2026-12-17_16-56.png](media/images/2026-12-17_16-56.png)
